@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Vocacional CHASIDE - Orientación FP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn-hover-effect {
+            transition: all 0.2s ease;
+        }
+        .btn-hover-effect:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app-container" class="bg-white rounded-2xl shadow-xl w-full max-w-3xl overflow-hidden fade-in">
+        
+        <!-- Header -->
+        <div class="bg-blue-600 p-6 text-white text-center">
+            <h1 class="text-2xl md:text-3xl font-bold mb-2"><i class="fa-solid fa-compass mr-2"></i>Test Vocacional CHASIDE</h1>
+            <p class="text-blue-100 text-sm md:text-base">Descubre tu camino en la Formación Profesional</p>
+        </div>
+
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="p-8 text-center">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">¿No sabes qué ciclo de FP estudiar?</h2>
+            <p class="text-gray-600 mb-6 text-left md:text-center">
+                Este test está basado en el modelo CHASIDE y adaptado a las Familias Profesionales de España. 
+                Responde con sinceridad a las siguientes preguntas indicando si te identificas con la actividad mencionada o si te consideras hábil para ella.
+            </p>
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8 text-left text-sm text-blue-800">
+                <p><i class="fa-solid fa-circle-info mr-2"></i><strong>Instrucciones:</strong> Lee cada afirmación y responde "Sí" si te gusta o te ves capaz, o "No" si no te interesa o no es lo tuyo. No hay respuestas correctas o incorrectas.</p>
+            </div>
+            <button onclick="startTest()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg btn-hover-effect text-lg">
+                <i class="fa-solid fa-play mr-2"></i> Comenzar Test
+            </button>
+        </div>
+
+        <!-- Pantalla de Preguntas -->
+        <div id="question-screen" class="p-6 md:p-8 hidden">
+            <!-- Barra de progreso -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-gray-500 mb-2">
+                    <span>Progreso</span>
+                    <span id="progress-text">1 / 42</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Pregunta -->
+            <div class="min-h-[150px] flex items-center justify-center mb-8">
+                <h3 id="question-text" class="text-xl md:text-2xl font-semibold text-gray-800 text-center fade-in">
+                    <!-- El texto de la pregunta va aquí -->
+                </h3>
+            </div>
+
+            <!-- Botones de respuesta -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="answerQuestion(true)" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl shadow btn-hover-effect text-lg flex items-center justify-center">
+                    <i class="fa-solid fa-check mr-2"></i> Sí, me identifica
+                </button>
+                <button onclick="answerQuestion(false)" class="flex-1 bg-gray-400 hover:bg-gray-500 text-white font-bold py-4 px-6 rounded-xl shadow btn-hover-effect text-lg flex items-center justify-center">
+                    <i class="fa-solid fa-xmark mr-2"></i> No, para nada
+                </button>
+            </div>
+            
+            <div class="mt-6 text-center">
+                <button onclick="prevQuestion()" id="btn-prev" class="text-blue-500 hover:text-blue-700 text-sm font-semibold hidden">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Volver a la pregunta anterior
+                </button>
+            </div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div id="result-screen" class="p-6 md:p-8 hidden bg-gray-50">
+            <div class="text-center mb-8">
+                <div class="inline-block bg-green-100 text-green-600 p-4 rounded-full mb-4">
+                    <i class="fa-solid fa-ranking-star text-4xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">¡Test Completado!</h2>
+                <p class="text-gray-600 mt-2">Basado en tus respuestas, este es tu perfil vocacional y las Familias de FP que mejor encajan contigo.</p>
+            </div>
+
+            <div id="results-container" class="space-y-6">
+                <!-- Los resultados se inyectan aquí -->
+            </div>
+
+            <div class="mt-8 text-center border-t border-gray-200 pt-6">
+                <p class="text-sm text-gray-500 mb-4">Recuerda que este test es orientativo. Te recomendamos investigar a fondo los ciclos formativos antes de tomar una decisión.</p>
+                <button onclick="restartTest()" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-6 rounded-full shadow btn-hover-effect">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> Repetir Test
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Base de datos de preguntas y mapeo CHASIDE -> FP
+        const questions = [
+            // C: Administrativas y Contables
+            { id: 1, cat: 'C', text: "¿Te resulta fácil organizar tus gastos y administrar tu dinero?" },
+            { id: 2, cat: 'C', text: "¿Te gustaría trabajar en la gestión, dirección o administración de una empresa?" },
+            { id: 3, cat: 'C', text: "¿Eres una persona ordenada a la que le gusta llevar el control de documentos o inventarios?" },
+            { id: 4, cat: 'C', text: "¿Te interesan las estrategias de venta, el marketing o el comercio electrónico?" },
+            { id: 5, cat: 'C', text: "¿Se te da bien utilizar herramientas ofimáticas (Excel, Word) para organizar información?" },
+            { id: 6, cat: 'C', text: "¿Disfrutas planificando eventos, negociando o coordinando equipos de trabajo?" },
+            
+            // H: Humanísticas, Jurídicas y Sociales
+            { id: 7, cat: 'H', text: "¿Te gusta escuchar a los demás y dar consejos cuando tienen problemas personales?" },
+            { id: 8, cat: 'H', text: "¿Te interesaría trabajar en proyectos de integración social, educación infantil o ayuda a la comunidad?" },
+            { id: 9, cat: 'H', text: "¿Disfrutas explicando cosas a otras personas o te ves con paciencia para enseñar?" },
+            { id: 10, cat: 'H', text: "¿Te apasiona la historia, la cultura, los idiomas o mostrar tu ciudad a turistas?" },
+            { id: 11, cat: 'H', text: "¿Sueles defender los derechos de los demás o mediar cuando hay un conflicto?" },
+            { id: 12, cat: 'H', text: "¿Te gustaría organizar actividades de animación sociocultural o eventos recreativos?" },
+
+            // A: Artísticas
+            { id: 13, cat: 'A', text: "¿Te consideras una persona creativa y disfrutas dibujando, pintando o diseñando?" },
+            { id: 14, cat: 'A', text: "¿Te llama la atención la edición de vídeo, la fotografía o el diseño gráfico?" },
+            { id: 15, cat: 'A', text: "¿Te gustaría trabajar en la producción de espectáculos, sonido, radio o televisión?" },
+            { id: 16, cat: 'A', text: "¿Prestas mucha atención a la estética, la moda, el diseño de interiores o la decoración?" },
+            { id: 17, cat: 'A', text: "¿Se te dan bien las manualidades, la artesanía, la joyería o la confección de ropa?" },
+            { id: 18, cat: 'A', text: "¿Tienes facilidad para imaginar cómo quedaría un espacio o un objeto antes de crearlo?" },
+
+            // S: Ciencias de la Salud
+            { id: 19, cat: 'S', text: "¿Mantienes la calma y sabes cómo actuar si alguien se hace una herida o tiene una urgencia médica?" },
+            { id: 20, cat: 'S', text: "¿Te interesa el funcionamiento del cuerpo humano, la nutrición o el bienestar físico?" },
+            { id: 21, cat: 'S', text: "¿Te gustaría trabajar en un hospital, clínica dental o centro de salud ayudando a pacientes?" },
+            { id: 22, cat: 'S', text: "¿Te apasiona el mundo de la imagen personal, la estética, la peluquería o el maquillaje profesional?" },
+            { id: 23, cat: 'S', text: "¿Tienes facilidad para tratar con personas mayores o dependientes que necesitan cuidados físicos?" },
+            { id: 24, cat: 'S', text: "¿Te intriga saber cómo actúan los medicamentos o cómo se analizan las muestras en un laboratorio clínico?" },
+
+            // I: Ingenierías y Computación
+            { id: 25, cat: 'I', text: "¿Te gusta desmontar aparatos electrónicos o mecánicos para ver cómo funcionan por dentro?" },
+            { id: 26, cat: 'I', text: "¿Tienes facilidad o mucho interés por la informática, la programación o el montaje de ordenadores?" },
+            { id: 27, cat: 'I', text: "¿Te atrae el mundo del motor, reparar coches, motos o maquinaria industrial?" },
+            { id: 28, cat: 'I', text: "¿Se te da bien arreglar cosas en casa (electricidad, fontanería, pequeñas reparaciones)?" },
+            { id: 29, cat: 'I', text: "¿Te interesaría trabajar en el diseño de planos, la construcción o la edificación?" },
+            { id: 30, cat: 'I', text: "¿Te llama la atención la robótica, la impresión 3D o las telecomunicaciones?" },
+
+            // D: Defensa y Seguridad
+            { id: 31, cat: 'D', text: "¿Te consideras una persona muy disciplinada y que respeta estrictamente las normas?" },
+            { id: 32, cat: 'D', text: "¿Te gustaría trabajar en profesiones de riesgo como extinción de incendios, salvamento o protección civil?" },
+            { id: 33, cat: 'D', text: "¿Sientes vocación por proteger a los ciudadanos, la seguridad privada o el orden público?" },
+            { id: 34, cat: 'D', text: "¿Mantienes la cabeza fría en situaciones de alto estrés o de emergencia ambiental?" },
+            { id: 35, cat: 'D', text: "¿Te atrae el trabajo físico exigente y el entrenamiento táctico o de supervivencia?" },
+            { id: 36, cat: 'D', text: "¿Te interesa la prevención de riesgos laborales y asegurar que los entornos sean seguros?" },
+
+            // E: Ciencias Exactas y Agrarias
+            { id: 37, cat: 'E', text: "¿Te gusta estar en contacto con la naturaleza, trabajar en el campo o cuidar animales?" },
+            { id: 38, cat: 'E', text: "¿Te interesan los procesos de elaboración de alimentos, su conservación o el control de calidad?" },
+            { id: 39, cat: 'E', text: "¿Se te dan bien las matemáticas, el cálculo o resolver problemas de lógica?" },
+            { id: 40, cat: 'E', text: "¿Te gustaría trabajar en un laboratorio químico, biológico o medioambiental?" },
+            { id: 41, cat: 'E', text: "¿Te preocupa el medio ambiente y te gustaría trabajar en energías renovables o gestión del agua?" },
+            { id: 42, cat: 'E', text: "¿Disfrutas cultivando plantas, la jardinería o el trabajo forestal?" }
+        ];
+
+        // Mezclar las preguntas para que no salgan todas las de la misma categoría juntas
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        const fpFamilies = {
+            'C': {
+                title: "Administrativas y Contables",
+                icon: "fa-calculator",
+                color: "bg-blue-100 text-blue-700 border-blue-300",
+                desc: "Destacas en organización, gestión, números y liderazgo comercial.",
+                families: ["Administración y Gestión", "Comercio y Marketing"],
+                examples: "Grado Medio en Gestión Administrativa, Grado Superior en Administración y Finanzas, Marketing y Publicidad."
+            },
+            'H': {
+                title: "Humanísticas y Sociales",
+                icon: "fa-users",
+                color: "bg-purple-100 text-purple-700 border-purple-300",
+                desc: "Tienes vocación por el trato humano, la enseñanza, la cultura y la ayuda social.",
+                families: ["Servicios Socioculturales y a la Comunidad", "Hostelería y Turismo"],
+                examples: "Educación Infantil, Integración Social, Animación Sociocultural, Agencias de Viajes y Gestión de Eventos."
+            },
+            'A': {
+                title: "Artísticas",
+                icon: "fa-palette",
+                color: "bg-pink-100 text-pink-700 border-pink-300",
+                desc: "Tu punto fuerte es la creatividad, la expresión visual y el diseño estético.",
+                families: ["Artes Gráficas", "Imagen y Sonido", "Textil, Confección y Piel"],
+                examples: "Diseño y Edición de Publicaciones, Realización de Proyectos Audiovisuales, Patronaje y Moda, Animación 3D."
+            },
+            'S': {
+                title: "Ciencias de la Salud",
+                icon: "fa-heart-pulse",
+                color: "bg-red-100 text-red-700 border-red-300",
+                desc: "Sientes inclinación por el cuidado físico, el bienestar y el entorno sanitario.",
+                families: ["Sanidad", "Imagen Personal"],
+                examples: "Cuidados Auxiliares de Enfermería, Laboratorio Clínico, Prótesis Dentales, Estética Integral y Bienestar."
+            },
+            'I': {
+                title: "Ingenierías y Tecnología",
+                icon: "fa-microchip",
+                color: "bg-orange-100 text-orange-700 border-orange-300",
+                desc: "Te apasiona cómo funcionan las cosas, la tecnología, el software y la reparación.",
+                families: ["Informática y Comunicaciones", "Electricidad y Electrónica", "Transporte y Mantenimiento de Vehículos", "Fabricación Mecánica", "Instalación y Mantenimiento"],
+                examples: "Desarrollo de Aplicaciones Multiplataforma (DAM), Sistemas Microinformáticos, Electromecánica de Vehículos, Mecatrónica."
+            },
+            'D': {
+                title: "Defensa y Seguridad",
+                icon: "fa-shield-halved",
+                color: "bg-slate-200 text-slate-800 border-slate-400",
+                desc: "Valoras el orden, la disciplina y tienes vocación de protección y prevención.",
+                families: ["Seguridad y Medio Ambiente"],
+                examples: "Emergencias y Protección Civil, Coordinación de Emergencias, Educación y Control Ambiental."
+            },
+            'E': {
+                title: "Ciencias Exactas y Agrarias",
+                icon: "fa-leaf",
+                color: "bg-green-100 text-green-700 border-green-300",
+                desc: "Tienes afinidad por la naturaleza, la experimentación, los cálculos y la producción primaria.",
+                families: ["Agraria", "Industrias Alimentarias", "Química", "Energía y Agua"],
+                examples: "Gestión Forestal, Paisajismo, Procesos y Calidad en la Industria Alimentaria, Energías Renovables, Laboratorio de Análisis."
+            }
+        };
+
+        // Variables de estado
+        let shuffledQuestions = [];
+        let currentQuestionIndex = 0;
+        let answers = []; // Array of { cat: 'C', value: 1 or 0 }
+
+        // Elementos del DOM
+        const startScreen = document.getElementById('start-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const btnPrev = document.getElementById('btn-prev');
+        const resultsContainer = document.getElementById('results-container');
+
+        function startTest() {
+            shuffledQuestions = shuffle([...questions]);
+            currentQuestionIndex = 0;
+            answers = [];
+            
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = shuffledQuestions[currentQuestionIndex];
+            
+            // Animación de entrada
+            questionText.classList.remove('fade-in');
+            void questionText.offsetWidth; // Trigger reflow
+            questionText.classList.add('fade-in');
+            
+            questionText.textContent = q.text;
+            
+            // Actualizar progreso
+            progressText.textContent = `${currentQuestionIndex + 1} / ${shuffledQuestions.length}`;
+            const percent = ((currentQuestionIndex) / shuffledQuestions.length) * 100;
+            progressBar.style.width = `${percent}%`;
+
+            // Mostrar/Ocultar botón de volver
+            if (currentQuestionIndex > 0) {
+                btnPrev.classList.remove('hidden');
+            } else {
+                btnPrev.classList.add('hidden');
+            }
+        }
+
+        function answerQuestion(isYes) {
+            const q = shuffledQuestions[currentQuestionIndex];
+            
+            // Guardar respuesta
+            answers[currentQuestionIndex] = {
+                cat: q.cat,
+                value: isYes ? 1 : 0
+            };
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < shuffledQuestions.length) {
+                showQuestion();
+            } else {
+                finishTest();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        function finishTest() {
+            progressBar.style.width = '100%';
+            setTimeout(() => {
+                questionScreen.classList.add('hidden');
+                calculateAndShowResults();
+            }, 300);
+        }
+
+        function calculateAndShowResults() {
+            // Inicializar contadores
+            let scores = { 'C': 0, 'H': 0, 'A': 0, 'S': 0, 'I': 0, 'D': 0, 'E': 0 };
+            
+            // Sumar puntos
+            answers.forEach(ans => {
+                scores[ans.cat] += ans.value;
+            });
+
+            // Convertir a array para ordenar
+            let sortedScores = Object.keys(scores).map(key => {
+                return { cat: key, score: scores[key] };
+            });
+
+            // Ordenar de mayor a menor
+            sortedScores.sort((a, b) => b.score - a.score);
+
+            // Renderizar el top 3 (siempre que tengan más de 0 puntos)
+            resultsContainer.innerHTML = '';
+            
+            // Coger los 3 primeros. Si los puntos son muy bajos, mostrar aviso.
+            const topResults = sortedScores.slice(0, 3).filter(item => item.score > 0);
+
+            if (topResults.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 text-yellow-700">
+                        <p>Parece que no has seleccionado ninguna opción afirmativa. Intenta hacer el test de nuevo prestando atención a aquellas actividades que menos te disgusten o en las que creas que podrías aprender.</p>
+                    </div>`;
+            } else {
+                topResults.forEach((result, index) => {
+                    const fp = fpFamilies[result.cat];
+                    const isWinner = index === 0;
+                    const maxScore = 6; // Porque hay 6 preguntas por categoría
+                    const percentage = Math.round((result.score / maxScore) * 100);
+
+                    const cardHtml = `
+                        <div class="border-2 rounded-xl p-5 ${fp.color} bg-opacity-30 relative overflow-hidden fade-in" style="animation-delay: ${index * 0.1}s">
+                            ${isWinner ? '<div class="absolute top-0 right-0 bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1 rounded-bl-lg shadow"><i class="fa-solid fa-crown mr-1"></i> TOP 1</div>' : ''}
+                            
+                            <div class="flex items-start gap-4">
+                                <div class="text-3xl md:text-4xl mt-1 opacity-80">
+                                    <i class="fa-solid ${fp.icon}"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="text-lg md:text-xl font-bold mb-1">${fp.title}</h3>
+                                    <p class="text-sm opacity-90 mb-3">${fp.desc}</p>
+                                    
+                                    <div class="bg-white bg-opacity-60 rounded-lg p-3 shadow-sm mb-3">
+                                        <h4 class="font-bold text-sm mb-1"><i class="fa-solid fa-graduation-cap mr-1"></i> Familias de FP relacionadas:</h4>
+                                        <ul class="list-disc list-inside text-sm ml-1">
+                                            ${fp.families.map(f => `<li>${f}</li>`).join('')}
+                                        </ul>
+                                    </div>
+
+                                    <div class="text-sm">
+                                        <strong>Ejemplos de Ciclos:</strong> <span class="opacity-90">${fp.examples}</span>
+                                    </div>
+                                    
+                                    <!-- Barra de afinidad -->
+                                    <div class="mt-4 flex items-center gap-2">
+                                        <span class="text-xs font-bold uppercase">Afinidad:</span>
+                                        <div class="flex-1 bg-white bg-opacity-50 rounded-full h-2">
+                                            <div class="h-2 rounded-full bg-current opacity-70" style="width: ${percentage}%"></div>
+                                        </div>
+                                        <span class="text-xs font-bold">${percentage}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    resultsContainer.innerHTML += cardHtml;
+                });
+            }
+
+            resultScreen.classList.remove('hidden');
+        }
+
+        function restartTest() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            // Hacer scroll hacia arriba
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
